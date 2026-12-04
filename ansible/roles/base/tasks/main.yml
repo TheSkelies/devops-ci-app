@@ -49,3 +49,39 @@
     name: docker
     state: started
     enabled: true
+
+- name: Check Docker service state
+  ansible.builtin.command: systemctl is-active docker
+  register: docker_service_status
+  changed_when: false
+  failed_when: false
+
+- name: Check Docker daemon information
+  ansible.builtin.command: timeout 20s docker info
+  register: docker_info_result
+  changed_when: false
+  failed_when: false
+
+- name: Check Docker containers
+  ansible.builtin.command: timeout 20s docker ps -a
+  register: docker_ps_result
+  changed_when: false
+  failed_when: false
+
+- name: Read Docker service logs
+  ansible.builtin.command: journalctl -u docker -n 40 --no-pager
+  register: docker_logs_result
+  changed_when: false
+  failed_when: false
+
+- name: Display Docker diagnostics
+  ansible.builtin.debug:
+    msg:
+      - "Docker service: {{ docker_service_status.stdout | default('unknown') }}"
+      - "Docker info exit code: {{ docker_info_result.rc | default('unknown') }}"
+      - "Docker info output: {{ docker_info_result.stdout | default('') }}"
+      - "Docker info errors: {{ docker_info_result.stderr | default('') }}"
+      - "Docker ps exit code: {{ docker_ps_result.rc | default('unknown') }}"
+      - "Docker ps output: {{ docker_ps_result.stdout | default('') }}"
+      - "Docker ps errors: {{ docker_ps_result.stderr | default('') }}"
+      - "Docker logs: {{ docker_logs_result.stdout | default('') }}"
