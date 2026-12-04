@@ -1,0 +1,10 @@
+---
+- name: Configure and deploy devops VM
+  hosts: vm
+  become: true
+  roles:
+    - role: base
+      tags: [base]
+    - ssh
+    - nginx
+    - app
