@@ -113,4 +113,20 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           docker push "${IMAGE_NAME}:${GITHUB_SHA}"
-          docker push "${IMAGE_NAME}:latest" 
+          docker push "${IMAGE_NAME}:latest"
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, devops-vm]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Ansible collections
+        working-directory: ansible
+        run: ansible-galaxy collection install -r requirements.yml
+
+      - name: Deploy application
+        working-directory: ansible
+        run: ansible-playbook site.yml --extra-vars "app_tag=${GITHUB_SHA}"
